@@ -14,8 +14,10 @@ const statusColors = {
   down: 'bg-red-500',
 };
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 async function fetchWebsites(): Promise<Website[]> {
-  const response = await fetch('/api/services');
+  const response = await fetch(`${API_URL}/api/services`);
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
@@ -49,10 +51,10 @@ function App() {
     async (websiteId: number | string, signal?: AbortSignal) => {
       try {
         const [checksResponse, statsResponse] = await Promise.all([
-          fetch(`/api/services/${websiteId}/checks?range=${range}`, {
+          fetch(`${API_URL}/api/services/${websiteId}/checks?range=${range}`, {
             signal,
           }),
-          fetch(`/api/services/${websiteId}/stats?range=${range}`, {
+          fetch(`${API_URL}/api/services/${websiteId}/stats?range=${range}`, {
             signal,
           }),
         ]);
@@ -92,7 +94,7 @@ function App() {
     loadWebsites();
 
     // Subscribe to server-sent events.
-    const events = new EventSource('/api/events');
+    const events = new EventSource(`${API_URL}/api/events`);
 
     events.addEventListener('checks-updated', () => {
       loadWebsites();
